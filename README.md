@@ -50,7 +50,23 @@ From the source checkout, try the invented sample data (no customer logs require
 sharelog-scrub examples/support.log.txt --preview --literals-file examples/literals.json
 ```
 
-This produces only count JSON and cannot take an output path. A zero count does not guarantee privacy. To create a reviewed sharing copy:
+This produces only count JSON and cannot take an output path.
+
+### Reading the preview counts
+
+The preview prints one line of count-only JSON. For the invented sample above it is:
+
+```json
+{"email": 2, "ipv4": 2, "literal": 1, "overlap": 0, "total": 5}
+```
+
+- `email`: how many email addresses would be replaced (2 in the sample).
+- `ipv4`: how many IPv4 addresses would be replaced (2).
+- `literal`: how many of your supplied literal values would be replaced (1).
+- `overlap`: how many matches overlapped another rule and were counted once instead of twice (0 here).
+- `total`: the overall number of replacements that would be made (5).
+
+The preview never prints the matched values themselves, only these counts, and it does not write any file. A count of zero does **not** guarantee the text is private or safe to share: the tool only looks for the patterns above, so always read the redacted copy yourself before sharing it. A zero count does not guarantee privacy. To create a reviewed sharing copy:
 
 ```sh
 sharelog-scrub examples/support.log.txt shared.txt --literals-file examples/literals.json
