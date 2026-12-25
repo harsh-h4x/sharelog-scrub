@@ -1,0 +1,84 @@
+# ShareLog Scrub
+
+**Prepare a separate, redacted copy of log text before sharing it with support.**
+
+[![CI](https://github.com/harsh-h4x/sharelog-scrub/actions/workflows/ci.yml/badge.svg)](https://github.com/harsh-h4x/sharelog-scrub/actions/workflows/ci.yml)
+
+ShareLog Scrub is a small offline Python library and command-line tool for explicit, user-supplied UTF-8 text files. It replaces common ASCII email addresses, canonical IPv4 addresses and optional literal values. It returns category counts rather than the original matched text.
+
+- No background scanner, network access, telemetry or dependency at runtime.
+- Preserves the source; creates a separate output and refuses to overwrite.
+- Preserves Unicode text and existing line endings outside redactions.
+- Rejects invalid UTF-8, NUL bytes, oversized inputs and direct symlink/device inputs.
+- Built-in placeholders and stable JSON summary; no mapping back to original values.
+- MIT license; Python 3.11 and newer.
+
+**Preview release, not a universal PII or secret detector.** Review results before sharing, and only operate on copied, authorized input. Do not use redacted copies as original evidence. This tool is not a log management system, and does not modify or remove source logs.
+
+## Installation
+
+Download the wheel from [Releases](https://github.com/harsh-h4x/sharelog-scrub/releases), verify its SHA-256 against the published checksum, then install in a Python virtual environment:
+
+```sh
+python -m venv .venv
+# Activate the environment using your platform's shell.
+python -m pip install ./sharelog_scrub-0.1.0-py3-none-any.whl
+```
+
+Or install from the source checkout:
+
+```sh
+git clone https://github.com/harsh-h4x/sharelog-scrub.git
+cd sharelog-scrub
+python -m pip install .
+```
+
+This project does not claim PyPI publication.
+
+## CLI
+
+From the source checkout, try the invented sample data (no customer logs required):
+
+```sh
+sharelog-scrub examples/support.log.txt shared.txt --literals-file examples/literals.json
+```
+
+The CLI writes a new `shared.txt` and prints only a summary:
+
+```json
+{"email": 2, "ipv4": 2, "literal": 1, "overlap": 0, "total": 5}
+```
+
+Use `--no-emails` or `--no-ipv4` to explicitly disable a rule. The optional literal file is a UTF-8 JSON array of up to 64 nonempty, single-line strings of at most 256 characters each. Keep private literal files out of version control and command-line history. Matching is exact and case-sensitive. Overlapping matches are merged; their combined category is listed as `overlap` if different rules matched the span. `total` counts redacted spans, not unique people or identifiers.
+
+Exit status 0 means the copy was written. Exit status 2 means an argument, input, configuration, or output error. The output must not exist, including symlinks; the parent directory must already exist. The CLI refuses a direct symlink/device input and reads at most 16 MiB of UTF-8 text (literal config at most 128 KiB). POSIX files are created with user-only permissions where supported. Do not assume restrictive Windows ACLs; use a private destination folder.
+
+## Python API
+
+```python
+from sharelog_scrub import scrub_text
+
+result = scrub_text("account=alice@example.test peer=192.0.2.41 org=DEMO",
+                    literals=["DEMO"])
+assert result.text == "account=[REDACTED_EMAIL] peer=[REDACTED_IPV4] org=[REDACTED_VALUE]"
+assert result.summary.total == 3
+print(result.summary.as_dict())
+```
+
+The stable initial API is `scrub_text(text, *, literals=(), emails=True, ipv4=True) -> ScrubResult`, where `ScrubResult.text` holds the new text and `ScrubResult.summary` is an immutable `ScrubSummary`. Its `as_dict()` returns a deterministic count-only dictionary. Invalid input and literal values raise `TypeError` or `ValueError`. Library string limit: 16 Mi characters. Both interfaces reject more than 100,000 merged redaction spans.
+
+## Limitations
+
+Common ASCII emails are approximate, not full RFC validation; exotic local-part punctuation is not supported. IPv4 rules check canonical addresses and avoid invalid octets or longer dotted chains, but a four-part version number may also look like an address. Encoded text, internationalized email, IPv6, credentials, names, domains, paths and other identifiers are not detected automatically. There are no heuristics for identifying secrets. The output is plain text; arbitrary substitutions may invalidate structured JSON or CSV. Placeholder text is intentionally standardized rather than unique or reversible. It is not a cryptographic anonymization system or a compliance guarantee.
+
+Always manually review the redacted copy before sending it anywhere. Original logs and literal configuration remain local and unchanged.
+
+## Development
+
+```sh
+python -m pip install -e . --no-build-isolation
+python -m unittest discover -s tests -v
+python -m build
+```
+
+Tests use invented inputs and Python's standard library; the build requires setuptools/wheel and the optional `build` frontend. See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
