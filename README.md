@@ -26,6 +26,30 @@ ShareLog Scrub is a small offline Python library and command-line tool for expli
 
 Download the wheel from [Releases](https://github.com/harsh-h4x/sharelog-scrub/releases), verify its SHA-256 against the published checksum, then install in a Python virtual environment:
 
+### Verify your download
+
+Before installing, check that the wheel you downloaded matches the SHA-256 checksum published with the release. Replace the path below with your downloaded file (keep the quotes, so paths with spaces work).
+
+Windows PowerShell:
+
+```powershell
+Get-FileHash -Algorithm SHA256 "C:\path\to\sharelog_scrub-0.2.0-py3-none-any.whl"
+```
+
+Linux:
+
+```sh
+sha256sum "/path/to/sharelog_scrub-0.2.0-py3-none-any.whl"
+```
+
+macOS:
+
+```sh
+shasum -a 256 "/path/to/sharelog_scrub-0.2.0-py3-none-any.whl"
+```
+
+Compare the printed hash with the published checksum, ignoring upper/lower case. If they differ, **do not install the file**: delete it, download it again from the official Releases page, and check again. A checksum only proves the file matches what was published; it is not a digital signature and does not by itself prove who published it.
+
 ```sh
 python -m venv .venv
 # Activate the environment using your platform's shell.
