@@ -30,7 +30,7 @@ Download the wheel from [Releases](https://github.com/harsh-h4x/sharelog-scrub/r
 ```sh
 python -m venv .venv
 # Activate the environment using your platform's shell.
-python -m pip install ./sharelog_scrub-0.3.0-py3-none-any.whl
+python -m pip install ./sharelog_scrub-0.3.1-py3-none-any.whl
 ```
 
 Or install from the source checkout:
@@ -67,7 +67,7 @@ Use `--no-emails` or `--no-ipv4` to explicitly disable a rule. The optional lite
 
 Exit status 0 means the copy was written (or that a count-only preview completed). Exit status 2 means an argument, input, configuration, or output error. The output must not exist, including symlinks; the parent directory must already exist. The CLI refuses a direct symlink/device input and reads at most 16 MiB of UTF-8 text (literal config at most 128 KiB). POSIX files are created with user-only permissions where supported. Do not assume restrictive Windows ACLs; use a private destination folder.
 
-## JSON Lines (v0.3.0)
+## JSON Lines (v0.3 series)
 
 ```sh
 sharelog-scrub examples/support.jsonl --format jsonl --preview --literals-file examples/literals.json

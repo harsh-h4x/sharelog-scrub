@@ -2,24 +2,24 @@
 
 ## Install a release wheel
 
-Download the current wheel and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/harsh-h4x/sharelog-scrub/releases/tag/v0.3.0). Hashing verifies the downloaded bytes against the release's checksum; it does not certify the publisher or suitability of the tool.
+Download the current wheel and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/harsh-h4x/sharelog-scrub/releases/tag/v0.3.1). Hashing verifies the downloaded bytes against the release's checksum; it does not certify the publisher or suitability of the tool.
 
 Windows PowerShell (from the download folder):
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\sharelog_scrub-0.3.0-py3-none-any.whl'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\sharelog_scrub-0.3.1-py3-none-any.whl'
 ```
 
 Linux:
 
 ```sh
-sha256sum sharelog_scrub-0.3.0-py3-none-any.whl
+sha256sum sharelog_scrub-0.3.1-py3-none-any.whl
 ```
 
 macOS:
 
 ```sh
-shasum -a 256 sharelog_scrub-0.3.0-py3-none-any.whl
+shasum -a 256 sharelog_scrub-0.3.1-py3-none-any.whl
 ```
 
 Compare the returned hexadecimal digest to the line for **that exact filename** in `SHA256SUMS.txt`. If it differs, stop; do not install that download. Use an isolated environment:
@@ -31,7 +31,7 @@ python -m venv .venv
 On Linux/macOS: `source .venv/bin/activate`. On Windows PowerShell, you can avoid activation entirely and call `.venv\Scripts\python.exe` directly (do not disable execution policy to install the package).
 
 ```sh
-python -m pip install --no-deps --no-index ./sharelog_scrub-0.3.0-py3-none-any.whl
+python -m pip install --no-deps --no-index ./sharelog_scrub-0.3.1-py3-none-any.whl
 python -m sharelog_scrub --version
 ```
 

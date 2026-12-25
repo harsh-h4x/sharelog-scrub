@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 import base64
 import csv
+from email.parser import BytesParser
+from email.policy import default
 import hashlib
 import io
 import json
@@ -23,6 +25,14 @@ def safe_name(name: str) -> None:
         raise ValueError("unexpected archive path")
 
 
+def verify_metadata(data: bytes, version: str) -> None:
+    # Package metadata can use either CRLF or LF according to the platform.
+    metadata = BytesParser(policy=default).parsebytes(data)
+    if (metadata.get_all("Name") != ["sharelog-scrub"]
+            or metadata.get_all("Version") != [version]):
+        raise ValueError("package metadata mismatch")
+
+
 def verify_wheel(path: Path, version: str) -> None:
     prefix = f"sharelog_scrub-{version}.dist-info/"
     record = prefix + "RECORD"
@@ -39,9 +49,7 @@ def verify_wheel(path: Path, version: str) -> None:
         }
         if not required <= set(names):
             raise ValueError("wheel is missing expected files")
-        metadata = wheel.read(prefix + "METADATA").decode("utf-8")
-        if f"Version: {version}\n" not in metadata or "Name: sharelog-scrub\n" not in metadata:
-            raise ValueError("wheel metadata mismatch")
+        verify_metadata(wheel.read(prefix + "METADATA"), version)
         rows = list(csv.reader(io.StringIO(wheel.read(record).decode("utf-8"))))
         if {row[0] for row in rows} != set(names) or len(rows) != len(names):
             raise ValueError("wheel RECORD coverage mismatch")
@@ -78,8 +86,7 @@ def verify_sdist(path: Path, version: str) -> None:
         pkg_info = package.extractfile(prefix + "PKG-INFO")
         if pkg_info is None:
             raise ValueError("missing sdist metadata")
-        if f"Version: {version}\n" not in pkg_info.read().decode("utf-8"):
-            raise ValueError("sdist metadata mismatch")
+        verify_metadata(pkg_info.read(), version)
 
 
 def smoke_install(wheel: Path, version: str, source: Path) -> None:

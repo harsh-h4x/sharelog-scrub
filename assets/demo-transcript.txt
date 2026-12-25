@@ -1,5 +1,5 @@
 $ python -m sharelog_scrub --version
-0.3.0
+0.3.1
 
 $ python -m sharelog_scrub support.jsonl --format jsonl --preview --literals-file literals.json --report-format text
 email=2

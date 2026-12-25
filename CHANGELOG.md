@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+- Fix distribution metadata verification for both LF and CRLF email-header formats. The first v0.3.0 Windows CI builds and application tests passed, but the new verifier incorrectly required Unix LF headers.
+- Add a regression test for both newline formats and wrong/duplicate metadata.
+
 ## 0.3.0
 - Add explicit JSON Lines mode and reusable scrub_jsonl API; preserve object shape, key order, exact numeric token spelling and non-string values.
 - Reject malformed, duplicate-key, nonfinite, invalid-Unicode and out-of-bounds records without writing a partial copy.
