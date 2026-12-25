@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="338" viewBox="0 0 1120 338" role="img" aria-labelledby="title desc">
+<title id="title">ShareLog Scrub</title><desc id="desc">Local redaction for support sharing, with count-only reports and a separate output.</desc>
+<rect width="1120" height="338" rx="22" fill="#102A43"/>
+<g opacity=".14" stroke="#7FD6C3" fill="none"><path d="M0 72h1120M0 146h1120M0 220h1120M0 294h1120"/><path d="M70 0v338M160 0v338M250 0v338M340 0v338M430 0v338M520 0v338M610 0v338M700 0v338M790 0v338M880 0v338M970 0v338M1060 0v338"/></g>
+<rect x="54" y="62" width="212" height="212" rx="40" fill="#143B51" stroke="#397F7D"/>
+<path d="M105 95h78l34 34v115H105z" fill="#F0F7F9" stroke="#71C9BA" stroke-width="5" stroke-linejoin="round"/>
+<path d="M183 95v34h34" fill="#BEE9DF" stroke="#71C9BA" stroke-width="5"/>
+<path d="M122 148h62M122 166h38M122 184h45" stroke="#173C54" stroke-width="8" stroke-linecap="round"/>
+<rect x="122" y="200" width="42" height="13" rx="5" fill="#173C54"/>
+<path d="M202 171l29 10v23c0 16-12 30-29 38-17-8-29-22-29-38v-23z" fill="#1EA68E" stroke="#fff" stroke-width="4"/>
+<path d="M190 203l8 9 18-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="system-ui, sans-serif" fill="#F0F7F9"><text x="320" y="112" font-size="20" font-weight="600" fill="#7FD6C3" letter-spacing="2">OFFLINE  /  OPEN SOURCE  /  MIT</text>
+<text x="320" y="173" font-size="52" font-weight="750">ShareLog Scrub</text>
+<text x="320" y="218" font-size="24">Share the context. Keep identifiers private.</text>
+<text x="320" y="259" font-size="19" fill="#A9CFD4">Python library + CLI • source-preserving • count-only preview</text></g>
+</svg>

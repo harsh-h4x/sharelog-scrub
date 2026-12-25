@@ -1,4 +1,11 @@
-# ShareLog Scrub
+<div align="center">
+  <img src="assets/sharelog-mark.svg" width="114" alt="ShareLog Scrub: a document with a privacy shield">
+  <h1>ShareLog Scrub</h1>
+  <p><strong>Share the context, keep identifiers private.</strong></p>
+</div>
+
+![ShareLog Scrub project banner](assets/banner.svg)
+
 
 **Prepare a separate, redacted copy of log text before sharing it with support.**
 
@@ -22,7 +29,7 @@ Download the wheel from [Releases](https://github.com/harsh-h4x/sharelog-scrub/r
 ```sh
 python -m venv .venv
 # Activate the environment using your platform's shell.
-python -m pip install ./sharelog_scrub-0.1.0-py3-none-any.whl
+python -m pip install ./sharelog_scrub-0.2.0-py3-none-any.whl
 ```
 
 Or install from the source checkout:
@@ -33,11 +40,17 @@ cd sharelog-scrub
 python -m pip install .
 ```
 
-This project does not claim PyPI publication.
+This project does not claim PyPI publication. See the [publisher setup guide](docs/PUBLISHING.md) for maintainer-only configuration.
 
 ## CLI
 
-From the source checkout, try the invented sample data (no customer logs required):
+From the source checkout, try the invented sample data (no customer logs required). For v0.2.0, first estimate the redaction counts without creating any copy:
+
+```sh
+sharelog-scrub examples/support.log.txt --preview --literals-file examples/literals.json
+```
+
+This produces only count JSON and cannot take an output path. A zero count does not guarantee privacy. To create a reviewed sharing copy:
 
 ```sh
 sharelog-scrub examples/support.log.txt shared.txt --literals-file examples/literals.json
@@ -51,7 +64,7 @@ The CLI writes a new `shared.txt` and prints only a summary:
 
 Use `--no-emails` or `--no-ipv4` to explicitly disable a rule. The optional literal file is a UTF-8 JSON array of up to 64 nonempty, single-line strings of at most 256 characters each. Keep private literal files out of version control and command-line history. Matching is exact and case-sensitive. Overlapping matches are merged; their combined category is listed as `overlap` if different rules matched the span. `total` counts redacted spans, not unique people or identifiers.
 
-Exit status 0 means the copy was written. Exit status 2 means an argument, input, configuration, or output error. The output must not exist, including symlinks; the parent directory must already exist. The CLI refuses a direct symlink/device input and reads at most 16 MiB of UTF-8 text (literal config at most 128 KiB). POSIX files are created with user-only permissions where supported. Do not assume restrictive Windows ACLs; use a private destination folder.
+Exit status 0 means the copy was written (or that a count-only preview completed). Exit status 2 means an argument, input, configuration, or output error. The output must not exist, including symlinks; the parent directory must already exist. The CLI refuses a direct symlink/device input and reads at most 16 MiB of UTF-8 text (literal config at most 128 KiB). POSIX files are created with user-only permissions where supported. Do not assume restrictive Windows ACLs; use a private destination folder.
 
 ## Python API
 
@@ -81,4 +94,4 @@ python -m unittest discover -s tests -v
 python -m build
 ```
 
-Tests use invented inputs and Python's standard library; the build requires setuptools/wheel and the optional `build` frontend. See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
+Tests use invented inputs and Python's standard library; the build requires setuptools/wheel and the optional `build` frontend. See [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md), [CHANGELOG](CHANGELOG.md) and [Discussions](https://github.com/harsh-h4x/sharelog-scrub/discussions).

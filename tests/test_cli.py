@@ -85,6 +85,42 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertFalse(self.output.exists())
 
+    def test_preview_counts_only_no_output(self):
+        original = self.source.read_bytes()
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = main([str(self.source), "--preview"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out.getvalue())["total"], 2)
+        self.assertEqual(err.getvalue(), "")
+        self.assertNotIn("alice", out.getvalue())
+        self.assertEqual(self.source.read_bytes(), original)
+        self.assertEqual(list(self.root.iterdir()), [self.source])
+
+    def test_preview_disallows_output(self):
+        self.output.write_text("keep", encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as caught:
+            main([str(self.source), str(self.output), "--preview"])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertEqual(self.output.read_text(), "keep")
+
+    def test_without_output_or_preview_errors(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as caught:
+            main([str(self.source)])
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_preview_config_and_invalid_input(self):
+        config = self.root / "literal.json"
+        config.write_text('["account"]', encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(main([str(self.source), "--preview", "--literals-file", str(config)]), 0)
+        self.assertEqual(json.loads(out.getvalue())["literal"], 1)
+        self.source.write_bytes(b"\xff")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main([str(self.source), "--preview"]), 2)
+        self.assertFalse(self.output.exists())
+
     def test_invalid_output_path(self):
         self.output = self.root / "missing" / "file"
         code, out, err = self.call_cli()

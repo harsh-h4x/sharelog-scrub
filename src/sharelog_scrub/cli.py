@@ -50,7 +50,8 @@ def build_parser() -> argparse.ArgumentParser:
         description="Create a separate redacted copy of one explicit UTF-8 text file."
     )
     parser.add_argument("input", type=Path, help="explicit input file")
-    parser.add_argument("output", type=Path, help="new output path; must not exist")
+    parser.add_argument("output", type=Path, nargs="?", help="new output path; must not exist")
+    parser.add_argument("--preview", action="store_true", help="print counts only; do not create a redacted file")
     parser.add_argument("--literals-file", type=Path, help="optional JSON string array in a private local file")
     parser.add_argument("--no-emails", action="store_true", help="disable common ASCII email redaction")
     parser.add_argument("--no-ipv4", action="store_true", help="disable IPv4 redaction")
@@ -59,7 +60,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    opts = build_parser().parse_args(argv)
+    parser = build_parser()
+    opts = parser.parse_args(argv)
+    if opts.preview and opts.output is not None:
+        parser.error("--preview does not take an output path")
+    if not opts.preview and opts.output is None:
+        parser.error("provide an output path or use --preview")
     try:
         source = _read_regular(opts.input, _LIMIT)
         values = []
@@ -71,7 +77,8 @@ def main(argv: list[str] | None = None) -> int:
             if not isinstance(values, list):
                 raise ValueError("literal config must be a JSON string array")
         result = scrub_text(source, literals=values, emails=not opts.no_emails, ipv4=not opts.no_ipv4)
-        _write_new(opts.output, result.text)
+        if not opts.preview:
+            _write_new(opts.output, result.text)
     except FileExistsError:
         print("Error: output already exists; nothing overwritten.", file=sys.stderr)
         return 2

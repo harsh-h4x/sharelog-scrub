@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Community discussions
+    url: https://github.com/harsh-h4x/sharelog-scrub/discussions
+    about: Ask questions using only public or synthetic data.
+  - name: Security policy
+    url: https://github.com/harsh-h4x/sharelog-scrub/blob/main/SECURITY.md
+    about: Report security issues privately; do not paste sensitive logs in public.

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144" role="img" aria-labelledby="title">
+<title id="title">ShareLog Scrub mark: document behind a privacy shield</title>
+<rect x="4" y="4" width="136" height="136" rx="30" fill="#102A43"/>
+<path d="M40 27h43l21 21v67H40z" fill="#F0F7F9" stroke="#71C9BA" stroke-width="3" stroke-linejoin="round"/>
+<path d="M83 27v21h21" fill="#BEE9DF" stroke="#71C9BA" stroke-width="3" stroke-linejoin="round"/>
+<path d="M50 59h39M50 70h24M50 81h31" stroke="#173C54" stroke-width="5" stroke-linecap="round"/>
+<rect x="50" y="90" width="26" height="8" rx="3" fill="#173C54"/>
+<path d="M94 73l22 8v18c0 12-9 22-22 28-13-6-22-16-22-28V81z" fill="#1EA68E" stroke="#F0F7F9" stroke-width="3" stroke-linejoin="round"/>
+<path d="M85 98l6 6 13-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

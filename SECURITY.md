@@ -1,7 +1,9 @@
 # Security and privacy
 
-Only process a copied file you are authorized to share. ShareLog Scrub makes a new redacted copy, never edits system log files and never sends information to a network service.
+ShareLog Scrub is a preview redaction helper. It works only on an explicitly provided regular text file; no network calls, host discovery, source deletion or original-log editing. Run it on copied files you are authorized to review, and manually inspect any intended sharing copy. A count-only preview does not certify privacy.
 
-Before sharing any copy, manually review it. The rules are intentionally limited: Unicode addresses, IPv6, telephone numbers, credentials, structured encoding, paths, identifiers and indirect identification can remain. Never treat a zero count as proof of confidentiality.
+Rules intentionally cover only a narrow set: common ASCII emails, canonical IPv4 and specified literal strings. Unicode addresses, IPv6, credentials, paths, encoded data and indirect identifiers can remain. Avoid using redacted copies as original evidence.
 
-Please report vulnerabilities privately to the maintainer using GitHub's private vulnerability reporting if enabled. Do not include original logs, personal data, credentials or live customer information in issues or examples. Use synthetic reproductions. The initial release is a preview and is not a compliance certification.
+Please report vulnerabilities privately through [GitHub private vulnerability reporting](https://github.com/harsh-h4x/sharelog-scrub/security/advisories/new), if available. Otherwise ask for a private reporting method without disclosing details. Do not submit private logs, proofs containing customer data, or credentials in public issues. Use synthetic reproductions. No compliance certification is claimed.
+
+Supported releases: the current preview series only. This project is provided as-is under MIT.

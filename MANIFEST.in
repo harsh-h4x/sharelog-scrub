@@ -1,3 +1,6 @@
 include LICENSE README.md SECURITY.md CONTRIBUTING.md
 recursive-include tests *.py
 recursive-include examples *.txt *.json
+include CHANGELOG.md
+recursive-include assets *.svg
+recursive-include docs *.md
