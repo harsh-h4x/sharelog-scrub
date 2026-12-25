@@ -1,0 +1,17 @@
+$ python -m sharelog_scrub --version
+0.3.0
+
+$ python -m sharelog_scrub support.jsonl --format jsonl --preview --literals-file literals.json --report-format text
+email=2
+ipv4=2
+literal=1
+overlap=0
+records=2
+redacted_records=2
+string_values=12
+total=5
+[verified] Preview created no output file.
+
+$ python -m sharelog_scrub support.jsonl reviewed.jsonl --format jsonl --literals-file literals.json
+{"email": 2, "ipv4": 2, "literal": 1, "overlap": 0, "records": 2, "redacted_records": 2, "string_values": 12, "total": 5}
+[verified] Two valid JSON objects; original source bytes unchanged.

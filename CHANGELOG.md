@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+- Add explicit JSON Lines mode and reusable scrub_jsonl API; preserve object shape, key order, exact numeric token spelling and non-string values.
+- Reject malformed, duplicate-key, nonfinite, invalid-Unicode and out-of-bounds records without writing a partial copy.
+- Add structured record and string counts and deterministic plain-text count reports.
+- Add cross-platform verification guide, structured-input tutorial, synthetic example and rendered CLI terminal transcript.
+- Verify built wheel RECORD hashes, source-package contents and a clean offline install in CI.
+
 ## 0.2.0
 - Add count-only CLI preview: `sharelog-scrub INPUT --preview`. It produces no output file.
 - Reject ambiguous combinations of preview and an output path.

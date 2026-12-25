@@ -11,13 +11,14 @@
 
 [![CI](https://github.com/harsh-h4x/sharelog-scrub/actions/workflows/ci.yml/badge.svg)](https://github.com/harsh-h4x/sharelog-scrub/actions/workflows/ci.yml)
 
-ShareLog Scrub is a small offline Python library and command-line tool for explicit, user-supplied UTF-8 text files. It replaces common ASCII email addresses, canonical IPv4 addresses and optional literal values. It returns category counts rather than the original matched text.
+ShareLog Scrub is a small offline Python library and command-line tool for explicit, user-supplied UTF-8 plain text and JSON Lines files. It replaces common ASCII email addresses, canonical IPv4 addresses and optional literal values. It returns category counts rather than the original matched text.
 
 - No background scanner, network access, telemetry or dependency at runtime.
 - Preserves the source; creates a separate output and refuses to overwrite.
 - Preserves Unicode text and existing line endings outside redactions.
 - Rejects invalid UTF-8, NUL bytes, oversized inputs and direct symlink/device inputs.
-- Built-in placeholders and stable JSON summary; no mapping back to original values.
+- Built-in placeholders and stable count-only reports (JSON or text); no mapping back to original values.
+- Optional structure-preserving JSON Lines mode: redacts decoded string values, not keys or non-string values.
 - MIT license; Python 3.11 and newer.
 
 **Preview release, not a universal PII or secret detector.** Review results before sharing, and only operate on copied, authorized input. Do not use redacted copies as original evidence. This tool is not a log management system, and does not modify or remove source logs.
@@ -29,7 +30,7 @@ Download the wheel from [Releases](https://github.com/harsh-h4x/sharelog-scrub/r
 ```sh
 python -m venv .venv
 # Activate the environment using your platform's shell.
-python -m pip install ./sharelog_scrub-0.2.0-py3-none-any.whl
+python -m pip install ./sharelog_scrub-0.3.0-py3-none-any.whl
 ```
 
 Or install from the source checkout:
@@ -40,11 +41,11 @@ cd sharelog-scrub
 python -m pip install .
 ```
 
-This project does not claim PyPI publication. See the [publisher setup guide](docs/PUBLISHING.md) for maintainer-only configuration.
+See the [cross-platform quick start](docs/QUICKSTART.md) for exact download checksum and venv steps. This project does not claim PyPI publication. See the [publisher setup guide](docs/PUBLISHING.md) for maintainer-only configuration.
 
 ## CLI
 
-From the source checkout, try the invented sample data (no customer logs required). For v0.2.0, first estimate the redaction counts without creating any copy:
+From the source checkout, try the invented sample data (no customer logs required). First estimate the redaction counts without creating any copy:
 
 ```sh
 sharelog-scrub examples/support.log.txt --preview --literals-file examples/literals.json
@@ -66,6 +67,21 @@ Use `--no-emails` or `--no-ipv4` to explicitly disable a rule. The optional lite
 
 Exit status 0 means the copy was written (or that a count-only preview completed). Exit status 2 means an argument, input, configuration, or output error. The output must not exist, including symlinks; the parent directory must already exist. The CLI refuses a direct symlink/device input and reads at most 16 MiB of UTF-8 text (literal config at most 128 KiB). POSIX files are created with user-only permissions where supported. Do not assume restrictive Windows ACLs; use a private destination folder.
 
+## JSON Lines (v0.3.0)
+
+```sh
+sharelog-scrub examples/support.jsonl --format jsonl --preview --literals-file examples/literals.json
+sharelog-scrub examples/support.jsonl reviewed.jsonl --format jsonl --literals-file examples/literals.json
+```
+
+JSONL preserves valid object structure, nested arrays, key order, number spellings and non-string values. It redacts decoded string values only; **keys may still contain identifying data**. Duplicate keys, malformed records and out-of-bounds inputs are rejected before any output is written. Reports include input record count, redacted record count and examined string count. Use `--report-format text` for deterministic key-value report lines.
+
+![Installed ShareLog Scrub CLI synthetic demo](assets/demo-terminal.png)
+
+*Rendered terminal transcript from an actual installed-wheel run on the bundled invented data. [Plain-text transcript](assets/demo-transcript.txt).*
+
+See [JSON Lines format, limitations and library API](docs/JSONL.md).
+
 ## Python API
 
 ```python
@@ -82,7 +98,7 @@ The stable initial API is `scrub_text(text, *, literals=(), emails=True, ipv4=Tr
 
 ## Limitations
 
-Common ASCII emails are approximate, not full RFC validation; exotic local-part punctuation is not supported. IPv4 rules check canonical addresses and avoid invalid octets or longer dotted chains, but a four-part version number may also look like an address. Encoded text, internationalized email, IPv6, credentials, names, domains, paths and other identifiers are not detected automatically. There are no heuristics for identifying secrets. The output is plain text; arbitrary substitutions may invalidate structured JSON or CSV. Placeholder text is intentionally standardized rather than unique or reversible. It is not a cryptographic anonymization system or a compliance guarantee.
+Common ASCII emails are approximate, not full RFC validation; exotic local-part punctuation is not supported. IPv4 rules check canonical addresses and avoid invalid octets or longer dotted chains, but a four-part version number may also look like an address. Encoded text, internationalized email, IPv6, credentials, names, domains, paths and other identifiers are not detected automatically. There are no heuristics for identifying secrets. The default text output is plain text; arbitrary substitutions may invalidate structured JSON or CSV. Use explicit JSONL mode only for one-object-per-line inputs; it does not sanitize keys or non-string identifiers. Placeholder text is intentionally standardized rather than unique or reversible. It is not a cryptographic anonymization system or a compliance guarantee.
 
 Always manually review the redacted copy before sending it anywhere. Original logs and literal configuration remain local and unchanged.
 
@@ -92,6 +108,7 @@ Always manually review the redacted copy before sending it anywhere. Original lo
 python -m pip install -e . --no-build-isolation
 python -m unittest discover -s tests -v
 python -m build
+python scripts/verify_dist.py dist --smoke-install
 ```
 
 Tests use invented inputs and Python's standard library; the build requires setuptools/wheel and the optional `build` frontend. See [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md), [CHANGELOG](CHANGELOG.md) and [Discussions](https://github.com/harsh-h4x/sharelog-scrub/discussions).

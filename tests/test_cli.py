@@ -121,6 +121,37 @@ class CliTests(unittest.TestCase):
             self.assertEqual(main([str(self.source), "--preview"]), 2)
         self.assertFalse(self.output.exists())
 
+    def test_jsonl_writes_valid_records_and_preview_agrees(self):
+        self.source.write_text('{"name":"alice@example.test","peer":"192.0.2.1"}\n',
+                               encoding="utf-8")
+        original = self.source.read_bytes()
+        preview = io.StringIO()
+        with contextlib.redirect_stdout(preview):
+            self.assertEqual(main([str(self.source), "--preview", "--format", "jsonl"]), 0)
+        self.assertFalse(self.output.exists())
+        code, out, err = self.call_cli("--format", "jsonl")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(out, preview.getvalue())
+        self.assertEqual(json.loads(self.output.read_text()), {
+            "name": "[REDACTED_EMAIL]", "peer": "[REDACTED_IPV4]"})
+        self.assertEqual(self.source.read_bytes(), original)
+
+    def test_jsonl_malformed_late_record_writes_nothing(self):
+        self.source.write_text('{"x":"alice@example.test"}\n{"synthetic-private":',
+                               encoding="utf-8")
+        code, out, err = self.call_cli("--format", "jsonl")
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("line 2", err)
+        self.assertNotIn("synthetic-private", err)
+        self.assertFalse(self.output.exists())
+
+    def test_text_report_only_counts(self):
+        code, out, err = self.call_cli("--report-format", "text")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(out, "email=1\nipv4=1\nliteral=0\noverlap=0\ntotal=2\n")
+        self.assertNotIn("alice", out)
+
     def test_invalid_output_path(self):
         self.output = self.root / "missing" / "file"
         code, out, err = self.call_cli()

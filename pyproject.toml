@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sharelog-scrub"
-version = "0.2.0"
+version = "0.3.0"
 description = "Offline, explicit-input log text redaction with count-only reporting"
 readme = "README.md"
 requires-python = ">=3.11"

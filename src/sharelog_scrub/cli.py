@@ -8,7 +8,7 @@ from pathlib import Path
 import stat
 import sys
 
-from . import __version__, scrub_text
+from . import JsonlError, __version__, scrub_jsonl, scrub_text
 
 _LIMIT = 16 * 1024 * 1024
 _CONFIG_LIMIT = 128 * 1024
@@ -52,6 +52,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("input", type=Path, help="explicit input file")
     parser.add_argument("output", type=Path, nargs="?", help="new output path; must not exist")
     parser.add_argument("--preview", action="store_true", help="print counts only; do not create a redacted file")
+    parser.add_argument("--format", choices=("text", "jsonl"), default="text",
+                        help="input format; JSONL redacts string values and preserves JSON objects")
+    parser.add_argument("--report-format", choices=("json", "text"), default="json",
+                        help="count-only report format (default: json)")
     parser.add_argument("--literals-file", type=Path, help="optional JSON string array in a private local file")
     parser.add_argument("--no-emails", action="store_true", help="disable common ASCII email redaction")
     parser.add_argument("--no-ipv4", action="store_true", help="disable IPv4 redaction")
@@ -76,9 +80,13 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("literal config must be a JSON string array") from None
             if not isinstance(values, list):
                 raise ValueError("literal config must be a JSON string array")
-        result = scrub_text(source, literals=values, emails=not opts.no_emails, ipv4=not opts.no_ipv4)
+        scrub = scrub_jsonl if opts.format == "jsonl" else scrub_text
+        result = scrub(source, literals=values, emails=not opts.no_emails, ipv4=not opts.no_ipv4)
         if not opts.preview:
             _write_new(opts.output, result.text)
+    except JsonlError as error:
+        print(f"Error: invalid JSONL at {error}.", file=sys.stderr)
+        return 2
     except FileExistsError:
         print("Error: output already exists; nothing overwritten.", file=sys.stderr)
         return 2
@@ -86,7 +94,11 @@ def main(argv: list[str] | None = None) -> int:
         # Don't echo file paths, configuration values or input fragments.
         print("Error: cannot redact input; check UTF-8, regular-file paths, size limits, permissions and literal configuration.", file=sys.stderr)
         return 2
-    print(json.dumps(result.summary.as_dict(), sort_keys=True))
+    counts = result.summary.as_dict()
+    if opts.report_format == "text":
+        print("\n".join(f"{key}={counts[key]}" for key in sorted(counts)))
+    else:
+        print(json.dumps(counts, sort_keys=True))
     return 0
 
 
