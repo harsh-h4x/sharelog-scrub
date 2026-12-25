@@ -1,0 +1,3 @@
+2026-12-26T03:00:00Z INFO account=alice@example.test endpoint=192.0.2.41 org=DEMO-TENANT
+2026-12-26T03:00:01Z WARN status=503 retry=2
+2026-12-26T03:00:02Z INFO account=bob@example.test endpoint=198.51.100.7

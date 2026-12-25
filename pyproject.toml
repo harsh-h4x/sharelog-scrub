@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sharelog-scrub"
+version = "0.1.0"
+description = "Offline, explicit-input log text redaction with count-only reporting"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "Harsh Sharma"}]
+keywords = ["privacy", "redaction", "logs", "support", "text"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.scripts]
+sharelog-scrub = "sharelog_scrub.cli:main"
+
+[project.urls]
+Repository = "https://github.com/harsh-h4x/sharelog-scrub"
+Issues = "https://github.com/harsh-h4x/sharelog-scrub/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
