@@ -1,0 +1,9 @@
+# No third-party Python runtime dependencies; update versioned CI actions.
+# Review and run tests before merging any proposed update.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 2
