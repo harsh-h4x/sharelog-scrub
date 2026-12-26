@@ -76,9 +76,27 @@ sharelog-scrub examples/support.jsonl reviewed.jsonl --format jsonl --literals-f
 
 JSONL preserves valid object structure, nested arrays, key order, number spellings and non-string values. It redacts decoded string values only; **keys may still contain identifying data**. Duplicate keys, malformed records and out-of-bounds inputs are rejected before any output is written. Reports include input record count, redacted record count and examined string count. Use `--report-format text` for deterministic key-value report lines.
 
-![Installed ShareLog Scrub CLI synthetic demo](assets/demo-terminal.png)
+![ShareLog Scrub terminal transcript replay showing count-only preview, creation of a separate redacted synthetic log, and refusal to overwrite](assets/terminal-demo.gif)
 
-*Rendered terminal transcript from an actual installed-wheel run on the bundled invented data. [Plain-text transcript](assets/demo-transcript.txt).*
+[View the final terminal screenshot](assets/terminal-demo.png) · [Read the captured transcript](assets/terminal-demo.txt)
+
+Actual source-built v0.3.1 demo on Linux / Python 3.12.16.
+The silent animation replays recorded CLI output at presentation speed, not
+wall-clock timing. The source fixture remains unchanged. The redacted sample
+is explicitly invented data; the final exit status 2 demonstrates overwrite
+protection, not a failure of the initial copy. Always review a copy manually;
+the tool is not a universal PII detector.
+
+From an installed checkout in an activated virtual environment, with
+`.demo-shared.txt` absent:
+
+```sh
+sharelog-scrub --version
+sharelog-scrub examples/support.log.txt --preview --literals-file examples/literals.json
+sharelog-scrub examples/support.log.txt .demo-shared.txt --literals-file examples/literals.json
+cat .demo-shared.txt
+sharelog-scrub examples/support.log.txt .demo-shared.txt --literals-file examples/literals.json  # exit 2 is intentional
+```
 
 See [JSON Lines format, limitations and library API](docs/JSONL.md).
 

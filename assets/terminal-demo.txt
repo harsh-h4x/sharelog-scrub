@@ -1,0 +1,28 @@
+ShareLog Scrub  /  v0.3.1  •  Actual explicit-file redaction
+Recorded on Linux, Python 3.12.16; actual source-built packages.
+Commands are quoted as shell prompts; terminal output replay with actual exit codes.
+Input is repository-bundled synthetic fixture data only.
+
+$ sharelog-scrub --version
+0.3.1
+[exit 0]
+
+$ sharelog-scrub examples/support.log.txt --preview --literals-file examples/literals.json
+{"email": 2, "ipv4": 2, "literal": 1, "overlap": 0, "total": 5}
+[exit 0]
+
+$ sharelog-scrub examples/support.log.txt .demo-shared.txt --literals-file examples/literals.json
+{"email": 2, "ipv4": 2, "literal": 1, "overlap": 0, "total": 5}
+[exit 0]
+
+$ cat .demo-shared.txt
+2026-12-26T03:00:00Z INFO account=[REDACTED_EMAIL] endpoint=[REDACTED_IPV4] org=[REDACTED_VALUE]
+2026-12-26T03:00:01Z WARN status=503 retry=2
+2026-12-26T03:00:02Z INFO account=[REDACTED_EMAIL] endpoint=[REDACTED_IPV4]
+[exit 0]
+
+$ sharelog-scrub examples/support.log.txt .demo-shared.txt --literals-file examples/literals.json
+Error: output already exists; nothing overwritten.
+[exit 2]
+
+Verification: original bundled fixture hash unchanged after demonstration.
