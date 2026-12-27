@@ -1,17 +1,15 @@
 <div align="center">
   <img src="assets/sharelog-mark.svg" width="114" alt="ShareLog Scrub: a document with a privacy shield">
   <h1>ShareLog Scrub</h1>
-  <p><strong>Share the context, keep identifiers private.</strong></p>
+  <p><strong>Offline log redaction</strong></p>
 </div>
 
 ![ShareLog Scrub project banner](assets/banner.svg)
 
 
-**Prepare a separate, redacted copy of log text before sharing it with support.**
-
 [![CI](https://github.com/harsh-h4x/sharelog-scrub/actions/workflows/ci.yml/badge.svg)](https://github.com/harsh-h4x/sharelog-scrub/actions/workflows/ci.yml)
 
-ShareLog Scrub is a small offline Python library and command-line tool for explicit, user-supplied UTF-8 plain text and JSON Lines files. It replaces common ASCII email addresses, canonical IPv4 addresses and optional literal values. It returns category counts rather than the original matched text.
+ShareLog Scrub creates a separate redacted copy of supplied UTF-8 text or JSON Lines logs. The Python library and CLI replace common ASCII email addresses, canonical IPv4 addresses and optional literal values, then report counts without returning the matched text.
 
 - No background scanner, network access, telemetry or dependency at runtime.
 - Preserves the source; creates a separate output and refuses to overwrite.
@@ -41,7 +39,7 @@ cd sharelog-scrub
 python -m pip install .
 ```
 
-See the [cross-platform quick start](docs/QUICKSTART.md) for exact download checksum and venv steps. This project does not claim PyPI publication. See the [publisher setup guide](docs/PUBLISHING.md) for maintainer-only configuration.
+See the [cross-platform quick start](docs/QUICKSTART.md) for exact download checksum and venv steps. Install the verified [PyPI release](https://pypi.org/project/sharelog-scrub/0.3.1/) with `python -m pip install sharelog-scrub==0.3.1`. See the [publisher setup guide](docs/PUBLISHING.md) for maintainer-only configuration.
 
 ## CLI
 
